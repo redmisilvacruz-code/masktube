@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suporte 24/7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-1: #667eea;
+            --bg-gradient-2: #764ba2;
+            --card-bg: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e5e7eb;
+            --accent-color: #667eea;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --error-bg: #fee2e2;
+            --error-text: #991b1b;
+        }
+
+        body.dark-mode {
+            --bg-gradient-1: #1a1a2e;
+            --bg-gradient-2: #16213e;
+            --card-bg: #0f3460;
+            --text-primary: #e4e4e4;
+            --text-secondary: #b4b4b4;
+            --border-color: #2a4d7c;
+            --accent-color: #7c9cdb;
+            --success-bg: #064e3b;
+            --success-text: #d1fae5;
+            --error-bg: #7f1d1d;
+            --error-text: #fecaca;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-30px) translateX(20px); }
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .settings-btn:hover {
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .settings-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--accent-color);
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: var(--card-bg);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.3);
+            transition: right 0.4s ease;
+            z-index: 999;
+            padding: 80px 30px 30px;
+            overflow-y: auto;
+        }
+
+        .settings-panel.active {
+            right: 0;
+        }
+
+        .settings-panel h2 {
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .setting-item {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            color: var(--text-primary);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: var(--text-primary);
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 550px;
+            width: 100%;
+            padding: 50px;
+            animation: fadeIn 0.6s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 32px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            background: #10b981;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        label {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        select, textarea, input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        select:focus, textarea:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            padding-right: 45px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+            max-height: 300px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--bg-gradient-2) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover:before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 20px;
+            animation: slideUp 0.5s ease;
+            border-left: 4px solid #10b981;
+        }
+
+        .error-message {
+            background: var(--error-bg);
+            color: var(--error-text);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 20px;
+            animation: slideUp 0.5s ease;
+            border-left: 4px solid #ef4444;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="settings-btn" onclick="toggleSettings()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+        <h2>⚙️ Configurações</h2>
+        
+        <div class="setting-item">
+            <span class="setting-label">🌓 Tema Escuro</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <span class="setting-label">🎨 Cor do Tema</span>
+            <div class="color-picker">
+                <div class="color-option active" style="background: linear-gradient(135deg, #667eea, #764ba2);" onclick="changeTheme('#667eea', '#764ba2')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #f093fb, #f5576c);" onclick="changeTheme('#f093fb', '#f5576c')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #4facfe, #00f2fe);" onclick="changeTheme('#4facfe', '#00f2fe')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #43e97b, #38f9d7);" onclick="changeTheme('#43e97b', '#38f9d7')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #fa709a, #fee140);" onclick="changeTheme('#fa709a', '#fee140')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #30cfd0, #330867);" onclick="changeTheme('#30cfd0', '#330867')"></div>
+            </div>
+        </div>
+
+        <div class="setting-item">
+            <span class="setting-label">✨ Animações</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="animationsToggle" checked onchange="toggleAnimations()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <span class="setting-label">🔔 Notificações</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="notificationsToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎧 Suporte 24/7</h1>
+            <p class="subtitle">Estamos aqui para ajudar você a qualquer momento!</p>
+            <span class="status-badge">
+                <span class="status-dot"></span>
+                Online Agora
+            </span>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">DISPONÍVEL</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">&lt;1h</div>
+                <div class="stat-label">RESPOSTA</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">SATISFAÇÃO</div>
+            </div>
+        </div>
+
+        <form id="supportForm">
+            <div class="form-group">
+                <label for="userName">👤 Seu nome:</label>
+                <input type="text" id="userName" placeholder="Digite seu nome" required>
+            </div>
+
+            <div class="form-group">
+                <label for="userEmail">📧 Seu email (opcional):</label>
+                <input type="email" id="userEmail" placeholder="seu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="category">📋 Mande sua:</label>
+                <select id="category" required>
+                    <option value="">Selecione uma opção</option>
+                    <option value="Reporte">🚨 Reporte</option>
+                    <option value="Dúvida">❓ Dúvida</option>
+                    <option value="Recorrer ban">⚖️ Recorrer ban</option>
+                    <option value="Parcerias">🤝 Parcerias</option>
+                    <option value="Outros">💬 Outros</option>
+                </select>
+            </div>
+
+            <div class="form-group hidden" id="messageGroup">
+                <label for="message">✍️ Descreva o que você precisa:</label>
+                <textarea id="message" placeholder="Digite aqui detalhes sobre sua solicitação..." required></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                <span>Enviar Mensagem</span>
+            </button>
+
+            <div id="statusMessage"></div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script>
+        // Inicializar EmailJS
+        (function() {
+            emailjs.init("8dVlpc2g-dwnTnRUz");
+        })();
+
+        // Criar partículas de fundo
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 60 + 20 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = Math.random() * 4 + 4 + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Toggle Settings
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('active');
+        }
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Carregar preferência de tema
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeToggle').checked = true;
+        }
+
+        // Mudar cores do tema
+        function changeTheme(color1, color2) {
+            document.documentElement.style.setProperty('--bg-gradient-1', color1);
+            document.documentElement.style.setProperty('--bg-gradient-2', color2);
+            document.documentElement.style.setProperty('--accent-color', color1);
+            
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Toggle Animations
+        function toggleAnimations() {
+            const isChecked = document.getElementById('animationsToggle').checked;
+            if (!isChecked) {
+                document.querySelectorAll('*').forEach(el => {
+                    el.style.animation = 'none';
+                    el.style.transition = 'none';
+                });
+            } else {
+                location.reload();
+            }
+        }
+
+        // Formulário
+        const category = document.getElementById('category');
+        const messageGroup = document.getElementById('messageGroup');
+        const form = document.getElementById('supportForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        category.addEventListener('change', function() {
+            const messageGroup = document.getElementById('messageGroup');
+            const messageField = document.getElementById('message');
+            
+            if (this.value) {
+                messageGroup.style.display = 'block';
+                messageGroup.classList.remove('hidden');
+                
+                const placeholders = {
+                    'Reporte': '🚨 Descreva o que você deseja reportar (usuário, comportamento, bug, etc.)...',
+                    'Dúvida': '❓ Qual é sua dúvida? Descreva com detalhes para que possamos te ajudar melhor...',
+                    'Recorrer ban': '⚖️ Explique o motivo do seu recurso e por que você acredita que o ban deve ser revisto...',
+                    'Parcerias': '🤝 Descreva sua proposta de parceria e como podemos trabalhar juntos...',
+                    'Outros': '💬 Descreva sua solicitação com o máximo de detalhes possível...'
+                };
+                
+                messageField.placeholder = placeholders[this.value] || 'Digite aqui sua mensagem...';
+            } else {
+                messageGroup.style.display = 'none';
+                messageGroup.classList.add('hidden');
+            }
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            const categoryValue = category.value;
+            const messageValue = document.getElementById('message').value;
+
+            if (!categoryValue || !messageValue || !userName) {
+                showMessage('❌ Por favor, preencha todos os campos obrigatórios!', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳ Enviando...</span>';
+
+            const templateParams = {
+                from_name: userName,
+                from_email: userEmail || 'Não informado',
+                category: categoryValue,
+                message: messageValue,
+                to_email: 'redmisilvacruz@gmail.com'
+            };
+
+            try {
+                const response = await emailjs.send('service_05kmqy9', 'template_1h45kg4', templateParams);
+                console.log('Email enviado com sucesso!', response);
+                showMessage('✅ Mensagem enviada com sucesso! Em breve entraremos em contato.', 'success');
+                
+                if (document.getElementById('notificationsToggle').checked) {
+                    if (Notification.permission === 'granted') {
+                        new Notification('Mensagem Enviada!', {
+                            body: 'Sua solicitação foi recebida com sucesso.',
+                            icon: '🎧'
+                        });
+                    }
+                }
+                
+                form.reset();
+                messageGroup.classList.add('hidden');
+            } catch (error) {
+                console.error('Erro detalhado:', error);
+                showMessage('❌ Erro ao enviar mensagem: ' + (error.text || 'Erro desconhecido'), 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Enviar Mensagem</span>';
+            }
+        });
+
+        function showMessage(message, type) {
+            statusMessage.innerHTML = `<div class="${type}-message">${message}</div>`;
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusMessage.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        // Fechar painel ao clicar fora
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('settingsPanel');
+            const btn = document.querySelector('.settings-btn');
+            if (!panel.contains(e.target) && !btn.contains(e.target)) {
+                panel.classList.remove('active');
+            }
+        });
+
+        // Solicitar permissão de notificação
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
